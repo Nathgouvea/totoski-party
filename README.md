@@ -1,16 +1,19 @@
 # 🐾 Totoski Party, by Tania & Nath
 
-A cozy cuddle puddle New Year's Eve invitation. Two hosts, two cats, one giant palm tree.
+A pajama New Year's Eve invitation. Two hosts, two cats, snacks, tea, and fireworks at Aliados.
 
-**31.12.2026 · from 21:00 until the cats kick us out**
+**31.12.2026 · from 20:00 · pajamas · bring a snack (and your own drinks if you want them)**
 
 ## What's inside
 - Animated rainbow title, lava-lamp background and a live countdown to 2027
-- Confetti and emoji particle engine, plus a paw-print cursor trail
+- Confetti canvas (sleeps when idle) and a paw-print cursor trail
 - Tap a cat to hear a synthesized meow 🐱
 - An RSVP where "yes" is huge and "no" runs away
 - 🍄 "more trippy" mode (melty SVG filter)
 - Easter egg: type `meow` anywhere on the page
+
+## Performance
+Animations only move `transform`/`opacity`; no animated filters, `backdrop-filter` or full-screen blur (all slow in Safari). Photos are ~630 KB in total and lazy-loaded. The heavy SVG melt effect only runs in opt-in trippy mode.
 
 ## Run it locally
 No build step, just static files:

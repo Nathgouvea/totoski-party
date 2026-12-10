@@ -1,5 +1,5 @@
 /* ==========================================================
-   TOTOSKI PARTY ✦ the chaos engine
+   TOTOSKI PARTY ✦ the chaos engine (now Safari-friendly)
    ========================================================== */
 
 const PARTY = {
@@ -15,37 +15,36 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 /* ---------- 1. wavy title letters ---------- */
 let charIndex = 0;
 $$(".wave").forEach((word) => {
-  const text = word.textContent;
+  const text = word.textContent.trim();
   word.textContent = "";
-  [...text].forEach((ch) => {
+  for (const ch of text) {
     const s = document.createElement("span");
     s.className = "ch";
     s.textContent = ch;
     s.style.setProperty("--i", charIndex++);
     s.setAttribute("aria-hidden", "true");
     word.appendChild(s);
-  });
+  }
 });
 
 /* ---------- 2. countdown ---------- */
 const cd = $("#countdown");
+const cdEls = Object.fromEntries($$("[data-unit]", cd).map((el) => [el.dataset.unit, el]));
 const units = { d: 86400, h: 3600, m: 60, s: 1 };
-let celebrated = false;
+let cdTimer;
 function tickCountdown() {
   let diff = Math.max(0, Math.floor((PARTY.midnight - Date.now()) / 1000));
   if (diff === 0) {
-    if (!celebrated) {
-      celebrated = true;
-      cd.innerHTML = '<div style="padding:1rem 2rem"><b>HAPPY 2027!!! 🎆</b></div>';
-      $(".countdown-label").textContent = "the puddle has transcended";
-      setInterval(() => burst(innerWidth * Math.random(), innerHeight * 0.3, 60), 900);
-    }
+    clearInterval(cdTimer);
+    cd.innerHTML = '<div style="padding:1rem 2rem"><b>HAPPY 2027!!!</b></div>';
+    $(".countdown-label").textContent = "see you at Aliados";
+    setInterval(() => burst(innerWidth * Math.random(), innerHeight * 0.3, 50), 1200);
     return;
   }
   for (const [u, secs] of Object.entries(units)) {
     const val = String(Math.floor(diff / secs)).padStart(2, "0");
     diff %= secs;
-    const el = cd.querySelector(`[data-unit="${u}"]`);
+    const el = cdEls[u];
     if (el.textContent !== val) {
       el.textContent = val;
       el.classList.remove("tick");
@@ -55,7 +54,7 @@ function tickCountdown() {
   }
 }
 tickCountdown();
-setInterval(tickCountdown, 1000);
+cdTimer = setInterval(tickCountdown, 1000);
 
 /* ---------- 3. reveal on scroll ---------- */
 const io = new IntersectionObserver(
@@ -67,50 +66,55 @@ const io = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.18 }
+  { threshold: 0.15 }
 );
 $$(".reveal").forEach((el) => io.observe(el));
 
-/* ---------- 4. confetti / emoji particle canvas ---------- */
+/* ---------- 4. confetti canvas ----------
+   - DPR capped at 1.5 (big win on Retina Macs / iPhones)
+   - no shadowBlur (very slow in Safari's canvas)
+   - the loop sleeps when there's nothing to draw            */
 const canvas = $("#fx");
 const ctx = canvas.getContext("2d");
 let W, H, DPR;
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = canvas.width = innerWidth * DPR;
-  H = canvas.height = innerHeight * DPR;
+  DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  W = canvas.width = Math.round(innerWidth * DPR);
+  H = canvas.height = Math.round(innerHeight * DPR);
   canvas.style.width = innerWidth + "px";
   canvas.style.height = innerHeight + "px";
 }
 resize();
-addEventListener("resize", resize);
+addEventListener("resize", resize, { passive: true });
 
-const COLORS = ["#ff3ec9", "#c6ff00", "#ff8a00", "#00e5ff", "#8a2cff", "#fff4e0", "#b3242c"];
-const EMOJI = ["🐾", "🐱", "😻", "🥂", "✨", "💖", "🎉", "🫠", "🧶", "🍾"];
+const COLORS = ["#ff3ec9", "#c6ff00", "#ff8a00", "#00e5ff", "#8a2cff", "#fff4e0"];
 const particles = [];
+let running = false;
 
-function addParticle(x, y, opts = {}) {
-  const emoji = opts.emoji ?? Math.random() < 0.18;
+function addParticle(x, y, o = {}) {
   particles.push({
     x: x * DPR,
     y: y * DPR,
-    vx: (opts.vx ?? rand(-9, 9)) * DPR,
-    vy: (opts.vy ?? rand(-16, -4)) * DPR,
-    g: (opts.g ?? 0.35) * DPR,
+    vx: (o.vx ?? rand(-9, 9)) * DPR,
+    vy: (o.vy ?? rand(-16, -4)) * DPR,
+    g: (o.g ?? 0.35) * DPR,
     rot: rand(0, Math.PI * 2),
     vr: rand(-0.3, 0.3),
-    w: rand(6, 13) * DPR,
-    h: rand(10, 20) * DPR,
+    w: rand(6, 12) * DPR,
+    h: rand(10, 18) * DPR,
     color: pick(COLORS),
-    char: emoji ? pick(EMOJI) : null,
-    size: rand(18, 34) * DPR,
+    paw: o.paw ?? Math.random() < 0.04, // the occasional paw, not an emoji storm
     life: 0,
-    max: opts.max ?? rand(110, 180),
-    wobble: rand(0, 10),
+    max: o.max ?? rand(100, 160),
+    spark: o.spark || 0,
   });
+  if (!running) {
+    running = true;
+    requestAnimationFrame(frame);
+  }
 }
 
-function burst(x, y, n = 120) {
+function burst(x, y, n = 100) {
   if (reduceMotion) return;
   for (let i = 0; i < n; i++) addParticle(x, y);
 }
@@ -118,24 +122,15 @@ function burst(x, y, n = 120) {
 function rain(n = 60) {
   if (reduceMotion) return;
   for (let i = 0; i < n; i++) {
-    setTimeout(() => {
-      addParticle(rand(0, innerWidth), -40, { vx: rand(-1, 1), vy: rand(2, 6), g: 0.08, emoji: true, max: 400 });
-    }, i * 45);
+    setTimeout(() => addParticle(rand(0, innerWidth), -20, { vx: rand(-1, 1), vy: rand(2, 5), g: 0.06, max: 360 }), i * 40);
   }
 }
 
-// ambient sparkles drifting up, very chill
-function ambient() {
-  if (reduceMotion || document.hidden) return;
-  if (particles.length < 40) {
-    particles.push({
-      x: rand(0, W), y: H + 10, vx: rand(-0.3, 0.3) * DPR, vy: rand(-1.4, -0.5) * DPR, g: 0,
-      rot: 0, vr: 0, w: 0, h: 0, color: pick(COLORS), char: null, size: 0,
-      life: 0, max: 900, wobble: rand(0, 10), spark: rand(1.5, 3.5) * DPR,
-    });
-  }
-}
-setInterval(ambient, 260);
+// a few slow sparkles drifting up
+setInterval(() => {
+  if (reduceMotion || document.hidden || particles.length > 25) return;
+  addParticle(rand(0, innerWidth), innerHeight + 10, { vx: rand(-0.3, 0.3), vy: rand(-1.3, -0.5), g: 0, max: 700, spark: rand(1.5, 3), paw: false });
+}, 450);
 
 function frame() {
   ctx.clearRect(0, 0, W, H);
@@ -144,66 +139,58 @@ function frame() {
     p.life++;
     p.vy += p.g;
     p.vx *= 0.985;
-    p.x += p.vx + Math.sin((p.life + p.wobble * 10) / 12) * 0.6 * DPR;
+    p.x += p.vx;
     p.y += p.vy;
     p.rot += p.vr;
-    const fade = Math.max(0, 1 - p.life / p.max);
-    if (fade <= 0 || p.y > H + 60 || p.y < -200) {
+    const fade = 1 - p.life / p.max;
+    if (fade <= 0 || p.y > H + 40 || p.y < -100) {
       particles.splice(i, 1);
       continue;
     }
-    ctx.save();
     ctx.globalAlpha = fade;
-    ctx.translate(p.x, p.y);
+    ctx.fillStyle = p.color;
     if (p.spark) {
-      ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = 12 * DPR;
-      ctx.beginPath();
-      ctx.arc(0, 0, p.spark * (0.7 + 0.3 * Math.sin(p.life / 8)), 0, Math.PI * 2);
-      ctx.fill();
-    } else if (p.char) {
-      ctx.rotate(p.rot * 0.3);
-      ctx.font = `${p.size}px serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(p.char, 0, 0);
+      const r = p.spark * DPR;
+      ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+    } else if (p.paw) {
+      ctx.font = `${22 * DPR}px serif`;
+      ctx.fillText("🐾", p.x, p.y);
     } else {
-      ctx.rotate(p.rot);
-      ctx.scale(1, Math.cos(p.life / 5)); // 3D-ish flip
-      ctx.fillStyle = p.color;
+      ctx.setTransform(Math.cos(p.rot), Math.sin(p.rot), -Math.sin(p.rot) * Math.cos(p.life / 5), Math.cos(p.rot) * Math.cos(p.life / 5), p.x, p.y);
       ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
-    ctx.restore();
   }
-  requestAnimationFrame(frame);
+  ctx.globalAlpha = 1;
+  if (particles.length) requestAnimationFrame(frame);
+  else {
+    running = false;
+    ctx.clearRect(0, 0, W, H);
+  }
 }
-requestAnimationFrame(frame);
 
 // welcome burst
 setTimeout(() => {
-  burst(innerWidth * 0.2, innerHeight * 0.6, 70);
-  burst(innerWidth * 0.8, innerHeight * 0.6, 70);
-}, 600);
+  burst(innerWidth * 0.2, innerHeight * 0.6, 60);
+  burst(innerWidth * 0.8, innerHeight * 0.6, 60);
+}, 700);
 
-/* ---------- 5. paw-print cursor trail ---------- */
+/* ---------- 5. paw-print cursor trail (sparse) ---------- */
 let lastPaw = 0;
 let pawSide = 1;
 addEventListener("pointermove", (e) => {
   if (reduceMotion || e.pointerType !== "mouse") return;
   const now = performance.now();
-  if (now - lastPaw < 90) return;
+  if (now - lastPaw < 160) return;
   lastPaw = now;
   const paw = document.createElement("span");
   paw.className = "paw";
   paw.textContent = "🐾";
   pawSide *= -1;
-  paw.style.left = e.clientX + pawSide * 8 - 9 + "px";
-  paw.style.top = e.clientY + 12 + "px";
-  paw.style.filter = `hue-rotate(${(now / 8) % 360}deg)`;
+  paw.style.transform = `translate(${e.clientX + pawSide * 8 - 8}px, ${e.clientY + 12}px)`;
   document.body.appendChild(paw);
-  setTimeout(() => paw.remove(), 1100);
-});
+  setTimeout(() => paw.remove(), 1000);
+}, { passive: true });
 
 /* ---------- 6. tap a cat → synthesized meow + hearts ---------- */
 let audioCtx;
@@ -233,18 +220,17 @@ function meow() {
   } catch (_) { /* no audio, no problem */ }
 }
 
-function hearts(x, y, n = 8) {
+function hearts(x, y, n = 7) {
   for (let i = 0; i < n; i++) {
     const h = document.createElement("span");
     h.className = "float-heart";
-    h.textContent = pick(["💖", "💗", "😻", "💕", "🐾", "✨"]);
-    h.style.left = x - 14 + rand(-20, 20) + "px";
-    h.style.top = y - 14 + rand(-10, 10) + "px";
+    h.textContent = pick(["♥", "✦"]);
+    h.style.color = pick(COLORS);
+    h.style.transform = `translate(${x - 12 + rand(-20, 20)}px, ${y - 14 + rand(-10, 10)}px)`;
     h.style.setProperty("--dx", rand(-90, 90) + "px");
-    h.style.setProperty("--rot", rand(-60, 60) + "deg");
     h.style.animationDelay = i * 40 + "ms";
     document.body.appendChild(h);
-    setTimeout(() => h.remove(), 2000);
+    setTimeout(() => h.remove(), 1800);
   }
 }
 
@@ -255,19 +241,25 @@ $$("[data-meow]").forEach((el) =>
   })
 );
 
-/* ---------- 7. 3D tilt on cards & polaroids ---------- */
-if (!reduceMotion) {
+/* ---------- 7. 3D tilt on cards & polaroids (rAF-throttled) ---------- */
+if (!reduceMotion && matchMedia("(hover: hover)").matches) {
   $$("[data-tilt]").forEach((el) => {
+    let raf = 0;
     el.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - 0.5;
-      const py = (e.clientY - r.top) / r.height - 0.5;
-      const base = getComputedStyle(el).getPropertyValue("--r") || "0deg";
-      el.style.transition = "transform .08s";
-      el.style.transform = `perspective(800px) rotate(${base.trim() || "0deg"}) rotateY(${px * 18}deg) rotateX(${-py * 18}deg) scale(1.04)`;
-    });
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        const base = el.style.getPropertyValue("--r") || "0deg";
+        el.style.transition = "transform .08s";
+        el.style.transform = `perspective(800px) rotate(${base}) rotateY(${px * 16}deg) rotateX(${-py * 16}deg) scale(1.03)`;
+      });
+    }, { passive: true });
     el.addEventListener("pointerleave", () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
       el.style.transition = "";
       el.style.transform = "";
     });
@@ -281,12 +273,12 @@ const arena = $("#arena");
 const noMsg = $("#noMsg");
 const yay = $("#yay");
 const pleas = [
-  "are you sure? 🥺",
+  "are you sure?",
   "the cats are crying rn",
   "wrong button bestie",
-  "we bought extra blankets for you…",
+  "we made extra tea for you…",
   "the Siamese is judging you",
-  "the tabby went upside down in sadness 🙃",
+  "the tabby went upside down in sadness",
   "ok now you're just being silly",
   "the button literally doesn't want you to click it",
   "fine. FINE. it's a yes now.",
@@ -312,7 +304,7 @@ function dodge(e) {
   dodges++;
   if (dodges === pleas.length - 1) {
     noMsg.textContent = pleas[pleas.length - 1];
-    no.textContent = "yes 🥹";
+    no.textContent = "yes";
     no.style.scale = 1.2;
     no.style.opacity = 1;
     no.style.borderColor = "var(--lime)";
@@ -326,12 +318,10 @@ no.addEventListener("click", (e) => {
 
 function celebrate(e) {
   const r = (e?.currentTarget || yes).getBoundingClientRect();
-  const cx = r.left + r.width / 2;
-  const cy = r.top + r.height / 2;
-  burst(cx, cy, 220);
-  burst(innerWidth * 0.1, innerHeight, 80);
-  burst(innerWidth * 0.9, innerHeight, 80);
-  rain(70);
+  burst(r.left + r.width / 2, r.top + r.height / 2, 180);
+  burst(innerWidth * 0.1, innerHeight, 60);
+  burst(innerWidth * 0.9, innerHeight, 60);
+  rain(50);
   meow();
   setTimeout(meow, 350);
   setTimeout(() => {
@@ -347,7 +337,7 @@ $("#yayClose").addEventListener("click", () => {
 yay.addEventListener("click", (e) => { if (e.target === yay) yay.hidden = true; });
 addEventListener("keydown", (e) => { if (e.key === "Escape") yay.hidden = true; });
 
-/* ---------- 9. trippy mode ---------- */
+/* ---------- 9. trippy mode (opt-in, heavier) ---------- */
 const trip = $("#trip");
 trip.addEventListener("click", () => {
   const on = document.body.classList.toggle("trippy");
@@ -356,14 +346,12 @@ trip.addEventListener("click", () => {
   if (on) rain(30);
 });
 
-/* ---------- 10. konami-ish: type "meow" anywhere ---------- */
+/* ---------- 10. easter egg: type "meow" anywhere ---------- */
 let typed = "";
 addEventListener("keydown", (e) => {
   typed = (typed + e.key.toLowerCase()).slice(-4);
   if (typed === "meow") {
     meow();
-    rain(80);
+    rain(70);
   }
 });
-
-console.log("%c🐾 TOTOSKI PARTY 🐾 type 'meow' on the page. trust us.", "font-size:20px;background:#ff3ec9;color:#12001f;padding:6px 12px;border-radius:8px");
