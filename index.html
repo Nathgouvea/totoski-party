@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Totoski Party ✦ by Tania & Nath ✦ NYE 2027</title>
+  <meta name="description" content="You are cordially (and cringily) invited to the Totoski Party: a cozy cuddle puddle New Year's Eve with Tania, Nath and two cats." />
+  <meta property="og:title" content="Totoski Party 🐾 by Tania & Nath" />
+  <meta property="og:description" content="A cozy cuddle puddle New Year's Eve. Two hosts. Two cats. One giant palm tree." />
+  <meta property="og:image" content="img/cats-cuddle.jpg" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Pacifico&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- SVG filters for the melty, trippy stuff -->
+  <svg class="defs" aria-hidden="true">
+    <filter id="melt">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="3" result="noise">
+        <animate attributeName="baseFrequency" dur="18s" values="0.012 0.02;0.02 0.012;0.012 0.02" repeatCount="indefinite" />
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" />
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+  </svg>
+
+  <!-- background lava lamp -->
+  <div class="lava" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <svg class="grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#grain)" /></svg>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <p class="kicker">you are cordially <s>and</s> cringily invited to</p>
+
+    <h1 class="title" aria-label="Totoski Party">
+      <span class="wave" data-text="TOTOSKI">TOTOSKI</span>
+      <span class="wave wave--2" data-text="PARTY">PARTY</span>
+    </h1>
+
+    <p class="byline">by <em>Tania</em> <span class="amp">&amp;</span> <em>Nath</em></p>
+    <p class="byline-sub">(and two cats who did not consent to this)</p>
+
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <defs><path id="circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+        <text><textPath href="#circle">✦ NEW YEAR NEW PURRS ✦ 31.12 → 01.01 ✦ COZY CUDDLE PUDDLE </textPath></text>
+      </svg>
+      <span class="badge-core">🐾</span>
+    </div>
+
+    <div class="countdown" id="countdown" aria-live="polite">
+      <div><b data-unit="d">00</b><small>days</small></div>
+      <div><b data-unit="h">00</b><small>hours</small></div>
+      <div><b data-unit="m">00</b><small>mins</small></div>
+      <div><b data-unit="s">00</b><small>secs</small></div>
+    </div>
+    <p class="countdown-label">until 2027 &amp; maximum snuggle</p>
+
+    <a class="scroll-hint" href="#concept">scroll pls 🥺👉👈</a>
+  </header>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>✦ COZY CUDDLE PUDDLE ✦ NEW YEAR NEW PURRS ✦ 2027 IS GONNA BE PAWSOME ✦ MATCHING SWEATERS ENCOURAGED ✦ BRING A BLANKET ✦ PET THE CATS (CONSENSUALLY) ✦ HIGH FIVES AT MIDNIGHT ✦ </span>
+      <span>✦ COZY CUDDLE PUDDLE ✦ NEW YEAR NEW PURRS ✦ 2027 IS GONNA BE PAWSOME ✦ MATCHING SWEATERS ENCOURAGED ✦ BRING A BLANKET ✦ PET THE CATS (CONSENSUALLY) ✦ HIGH FIVES AT MIDNIGHT ✦ </span>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============ CONCEPT ============ -->
+    <section class="concept" id="concept">
+      <div class="concept-text reveal">
+        <p class="eyebrow">the concept</p>
+        <h2>a cozy <span class="rainbow">cuddle&nbsp;puddle</span> 🫠</h2>
+        <p class="lead">
+          Picture this: two cats. One beanbag. Zero personal space.
+          That's the energy we're bringing into 2027.
+        </p>
+        <p>
+          The Totoski Party is a soft, warm, slightly unhinged pile of humans,
+          blankets, pillows and snacks, melting into the new year together.
+          Like these two. But with champagne.
+        </p>
+        <ul class="rules">
+          <li><span>01</span> Blankets are a lifestyle, not an accessory.</li>
+          <li><span>02</span> Puddle forms on the floor. Gravity will guide you.</li>
+          <li><span>03</span> Cats outrank everyone. Respect the hierarchy.</li>
+          <li><span>04</span> At midnight: the Totoski High Five™. You'll see.</li>
+        </ul>
+      </div>
+      <figure class="blob-photo reveal" data-meow>
+        <div class="blob-ring"></div>
+        <img src="img/cats-cuddle.jpg" alt="A Siamese cat and a tabby cat curled up together, sleeping cheek to cheek on a cream corduroy cushion" />
+        <figcaption>☝️ the mood board. the whole mood board.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ CATS ============ -->
+    <section class="cats" id="cats">
+      <p class="eyebrow reveal">meet the real hosts</p>
+      <h2 class="reveal">two cats, <span class="rainbow">zero chill</span></h2>
+      <p class="hint reveal">(tap a cat. go on.)</p>
+
+      <div class="cat-grid">
+        <article class="cat-card reveal" data-meow data-tilt style="--accent: var(--cyan)">
+          <div class="cat-img"><img src="img/cat-siamese.jpg" alt="A Siamese cat with blue eyes staring very seriously into the camera, one paw dangling over a wooden ledge" /></div>
+          <div class="cat-body">
+            <h3>The Siamese</h3>
+            <p class="role">Chief Cuddle Officer · Head of Judgement</p>
+            <dl class="stats">
+              <div><dt>fluff</dt><dd><i style="--v: 88%"></i></dd></div>
+              <div><dt>judging you</dt><dd><i style="--v: 100%"></i></dd></div>
+              <div><dt>stares into soul</dt><dd><i style="--v: 97%"></i></dd></div>
+            </dl>
+            <p class="quote">"I will allow the puddle. For now."</p>
+          </div>
+        </article>
+
+        <article class="cat-card reveal" data-meow data-tilt style="--accent: var(--lime)">
+          <div class="cat-img"><img class="upside" src="img/cat-tabby.jpg" alt="A tabby cat lying upside down under a wooden table, looking up with green eyes and long whiskers" /></div>
+          <div class="cat-body">
+            <h3>The Tabby</h3>
+            <p class="role">Minister of Upside-Down Affairs</p>
+            <dl class="stats">
+              <div><dt>chaos</dt><dd><i style="--v: 92%"></i></dd></div>
+              <div><dt>whisker length</dt><dd><i style="--v: 100%"></i></dd></div>
+              <div><dt>gravity respected</dt><dd><i style="--v: 6%"></i></dd></div>
+            </dl>
+            <p class="quote">"the world looks better from down here 🙃"</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ HOSTS ============ -->
+    <section class="hosts" id="hosts">
+      <p class="eyebrow reveal">your human hosts</p>
+      <h2 class="reveal">Tania <span class="amp">&amp;</span> Nath</h2>
+      <p class="lead center reveal">certified matching-sweater besties. no, we did not plan the outfits. yes, we will be wearing them again.</p>
+
+      <div class="polaroids">
+        <figure class="polaroid reveal" data-tilt style="--r: -6deg">
+          <img src="img/hosts-highfive.jpg" alt="Tania and Nath in matching green sweaters and plaid shirts leaning in for a dramatic high five under a bamboo lamp" />
+          <figcaption>exhibit A: peak synchronicity</figcaption>
+        </figure>
+        <figure class="polaroid reveal" data-tilt style="--r: 5deg">
+          <img src="img/hosts-pose.jpg" alt="Tania blowing a kiss and posing while Nath squats in front with hands pressed together, both in matching green sweaters" />
+          <figcaption>exhibit B: interpretive dance titled "2027"</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ DETAILS ============ -->
+    <section class="deets" id="deets">
+      <p class="eyebrow reveal">the deets</p>
+      <h2 class="reveal">save the <span class="rainbow">purr-ty</span></h2>
+
+      <div class="deet-grid">
+        <div class="deet reveal" style="--accent: var(--pink)">
+          <span class="deet-ico">📅</span>
+          <h3>When</h3>
+          <p><b>Thu, 31 December 2026</b><br />from 21:00 until the cats kick us out</p>
+        </div>
+        <div class="deet reveal" style="--accent: var(--lime)">
+          <span class="deet-ico">📍</span>
+          <h3>Where</h3>
+          <!-- ✏️ swap in the real address if you want it on the page -->
+          <p><b>Tania &amp; Nath's place</b><br />the one with the giant palm tree. address in the group chat 🌴</p>
+        </div>
+        <div class="deet reveal" style="--accent: var(--orange)">
+          <span class="deet-ico">🧶</span>
+          <h3>Dress code</h3>
+          <p><b>Green sweater + plaid shirt.</b><br />we're not joking. (we're a little joking.) pajamas also valid.</p>
+        </div>
+        <div class="deet reveal" style="--accent: var(--cyan)">
+          <span class="deet-ico">🧺</span>
+          <h3>Bring</h3>
+          <p>a blanket, a pillow, your softest socks, something bubbly &amp; your best 2027 resolution</p>
+        </div>
+      </div>
+
+      <ol class="timeline reveal">
+        <li><time>21:00</time> arrival &amp; sock inspection</li>
+        <li><time>22:00</time> snacks, bubbles, cat appreciation</li>
+        <li><time>23:00</time> puddle formation 🫠</li>
+        <li><time>00:00</time> COUNTDOWN + Totoski High Five™</li>
+        <li><time>00:01</time> emotional speeches nobody asked for</li>
+        <li><time>late</time> dancing, then more puddle</li>
+      </ol>
+    </section>
+
+    <!-- ============ RSVP ============ -->
+    <section class="rsvp" id="rsvp">
+      <h2 class="reveal">will you join<br /><span class="rainbow">the puddle?</span></h2>
+      <div class="rsvp-arena" id="arena">
+        <button class="btn-yes" id="yes">YES!!! 🐾</button>
+        <button class="btn-no" id="no">no</button>
+      </div>
+      <p class="no-msg" id="noMsg" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>made with love, fur &amp; questionable taste by Tania &amp; Nath ✦ 2027</p>
+    <p class="tiny">no cats were harmed. several were mildly inconvenienced.</p>
+  </footer>
+
+  <!-- yay overlay -->
+  <div class="yay" id="yay" role="dialog" aria-modal="true" aria-labelledby="yayTitle" hidden>
+    <div class="yay-card">
+      <img src="img/cats-cuddle.jpg" alt="" />
+      <h2 id="yayTitle">YAAAY 🎉</h2>
+      <p>you're officially part of the puddle.<br />screenshot this &amp; send it to Tania or Nath so they know you're in 💌</p>
+      <button id="yayClose">ok bye 💖</button>
+    </div>
+  </div>
+
+  <button class="trip" id="trip" aria-pressed="false" title="toggle trippy mode">🍄 <span>more trippy</span></button>
+
+  <script src="script.js"></script>
+</body>
+</html>
